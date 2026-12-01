@@ -1,6 +1,4 @@
-// get most common by number
-
-import { input_01 } from "./input_01.js"
+import { container_ids } from "./01_input.js"
 
 function populateMap(number: number, inputMap: Map<number, number>) {
   let currentCount = inputMap.get(number)
@@ -18,18 +16,31 @@ function multiplyArray(array: number[]) {
   }, 1)
 }
 
-function topMostCommon(topAmount: number, input: number[], withCount = false) {
+function sortAscOrDesc(choice: "desc" | "asc", a: number[], b: number[]) {
+  if (!a[1] || !b[1]) throw new Error("")
+  const pick = {
+    "desc": a[1] - b[1],
+    "asc": b[1] - a[1]
+  }
+  return pick[choice]
+}
+
+function pickLeastOrTopMostCommon(commonRange: number, input: number[], pickLeast = false, withCount = false): number | number[] {
   const containerIds = new Map()
   input.forEach((number) => populateMap(number, containerIds))
+
   const idWithCountArray: number[][] = [...containerIds.entries()]
-  const sortedIdWithCountArray: number[][] = idWithCountArray.toSorted((a: number[], b: number[]) => b[1] - a[1])
-  const topMostCommonIds: number[] = sortedIdWithCountArray.splice(0, topAmount).map(idWithCount => withCount ? idWithCount : idWithCount[0])
-  return topMostCommonIds
+  const sortedIdWithCountArray: number[][] = idWithCountArray.toSorted((a: number[], b: number[]) => sortAscOrDesc(pickLeast ? "desc" : "asc", a, b))
+  const leastOrTopIds: number[][] = sortedIdWithCountArray.splice(0, commonRange)
+  const extractIds = leastOrTopIds.map(idWithCount => withCount ? idWithCount : idWithCount[0])
+
+  return extractIds as number[] | number
 }
 
 const TOP_AMOUNT = 3
-const mostCommon = topMostCommon(TOP_AMOUNT, input_01)
-console.log({ mostCommon })
-console.log({ mostCommonMutliplied: multiplyArray(mostCommon) })
+const mostCommon = pickLeastOrTopMostCommon(TOP_AMOUNT, container_ids)
+const mostLeast = pickLeastOrTopMostCommon(TOP_AMOUNT, container_ids, true) as number[]
+
+console.log({ mostLeast, mostCommonMutliplied: multiplyArray(mostLeast) })
 
 
