@@ -1,5 +1,29 @@
 import { robot_path } from "./02_input.js"
 
+function countColors(program: string[]): Map<string, number> {
+  const colorCounts = new Map()
+  program.forEach(color => {
+    let existingColor = colorCounts.get(color)
+    if (existingColor) {
+      colorCounts.set(color, existingColor += 1)
+    } else {
+      colorCounts.set(color, 1)
+    }
+  })
+  return colorCounts
+}
+
+function rearrangeProgramToFurthestRange(pattern: string[], program: string[]): string[] {
+  const programColorsMap = countColors(program)
+  const longestPossibleProgram = pattern.flatMap((color) => {
+    const currentColorAmount = programColorsMap.get(color)
+    return color.repeat(currentColorAmount).split("")
+  }).filter(item => item !== undefined)
+  // 
+
+  return longestPossibleProgram
+}
+
 function robot_steps(pattern: string[], program: string[]): number {
   let steps = 0
   let patternIndex = 1
@@ -8,7 +32,6 @@ function robot_steps(pattern: string[], program: string[]): number {
     const standingOnColor = pattern[patternIndex]
 
     const matches = (searchingForTarget === standingOnColor)
-    process.stdout.write(matches ? `[${standingOnColor}]` : standingOnColor as string)
 
     if (matches) {
       program.splice(0, 1);
@@ -25,10 +48,12 @@ function robot_steps(pattern: string[], program: string[]): number {
 
 const pattern = "roygbv".split("")
 const program = robot_path.split("")
-const steps = robot_steps(pattern, program)
-console.log()
-console.log({ steps })
 
+const arrangementForFurthestTravel = "rvgyo".split("")
+const furthestProgram = rearrangeProgramToFurthestRange(arrangementForFurthestTravel, program)
+
+const furthestSteps = robot_steps(pattern, furthestProgram)
+console.log({ furthestSteps })
 
 
 
